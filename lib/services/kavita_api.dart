@@ -203,7 +203,7 @@ class KavitaApi {
   }) async {
     final base = _cleanUrl(serverUrl);
     final uri = Uri.parse(
-      '$base/api/plugin/authenticate?apiKey=${Uri.encodeComponent(apiKey.trim())}&pluginName=KavitaPaper',
+      '$base/api/plugin/authenticate?apiKey=${Uri.encodeComponent(apiKey.trim())}&pluginName=KomaPress',
     );
     final res = await http.post(uri).timeout(const Duration(seconds: 15));
     if (res.statusCode != 200) {
@@ -229,8 +229,10 @@ class KavitaApi {
   String chapterCoverUrl(int chapterId) =>
       '$_base/api/image/chapter-cover?chapterId=$chapterId&apiKey=${session?.apiKey ?? ''}';
 
-  String readerPageUrl(int chapterId, int page, {bool extractPdf = true}) =>
-      '$_base/api/reader/image?chapterId=$chapterId&page=$page&apiKey=${Uri.encodeComponent(session?.apiKey ?? '')}${extractPdf ? '&extractPdf=true' : ''}';
+  String readerPageUrl(int chapterId, int page, {bool extractPdf = true}) {
+    final key = (session?.apiKey.isNotEmpty == true) ? session!.apiKey : 'bearer';
+    return '$_base/api/reader/image?chapterId=$chapterId&page=$page&apiKey=${Uri.encodeComponent(key)}${extractPdf ? '&extractPdf=true' : ''}';
+  }
 
   Future<List<KavitaLibrary>> getLibraries() async {
     if (isLocalOnly || _base.isEmpty) return [];

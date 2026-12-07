@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_strings.dart';
 import '../models/kavita_models.dart';
 import '../services/app_settings.dart';
 import '../services/kavita_api.dart';
@@ -157,12 +158,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
     // 2. Check 500 MB LRU disk cache & fetch if needed
     final isPdf = _chapter.fileName.toLowerCase().endsWith('.pdf');
     final url = widget.api.readerPageUrl(_chapter.id, page, extractPdf: isPdf);
-    return widget.pageCache.fetchAndCache(
-      chapterId: _chapter.id,
-      page: page,
-      url: url,
-      headers: {'Authorization': 'Bearer ${widget.api.session?.token ?? ''}'},
-    );
+    try {
+      return await widget.pageCache.fetchAndCache(
+        chapterId: _chapter.id,
+        page: page,
+        url: url,
+        headers: {'Authorization': 'Bearer ${widget.api.session?.token ?? ''}'},
+      );
+    } on HttpException catch (e) {
+      if (e.message.contains('401') && await widget.api.trySilentReauth()) {
+        return widget.pageCache.fetchAndCache(
+          chapterId: _chapter.id,
+          page: page,
+          url: widget.api.readerPageUrl(_chapter.id, page, extractPdf: isPdf),
+          headers: {'Authorization': 'Bearer ${widget.api.session?.token ?? ''}'},
+        );
+      }
+      rethrow;
+    }
   }
 
   Future<File?> _getFutureFor(int page) {
@@ -266,7 +279,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           SnackBar(
             backgroundColor: EinkPalette.of(context).ink,
             content: Text(
-              delta > 0 ? 'Fin de la série atteinte.' : 'Début de la série.',
+              delta > 0 ? S(widget.settings.locale).endOfSeries : S(widget.settings.locale).startOfSeries,
               style: TextStyle(color: EinkPalette.of(context).paperBright),
             ),
             duration: const Duration(seconds: 2),
@@ -304,6 +317,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           );
         }
         if (snap.hasError || snap.data == null) {
+          final l = S(widget.settings.locale);
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -313,7 +327,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   Icon(Icons.wifi_off_outlined, color: p.inkMuted, size: 34),
                   const SizedBox(height: 8),
                   Text(
-                    'Page indisponible (${snap.error ?? 'hors-ligne'})',
+                    '${l.pageUnavailable} (${snap.error ?? l.offlineLabel})',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: p.inkMuted, fontSize: 13),
                   ),
@@ -323,7 +337,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       setState(() => _pageFutures.remove(pageIndex));
                     },
                     icon: const Icon(Icons.refresh, size: 16),
-                    label: const Text('Réessayer'),
+                    label: Text(l.retry),
                   ),
                 ],
               ),
@@ -522,15 +536,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final p = EinkPalette.of(context);
     final width = MediaQuery.of(context).size.width;
     final viewMode = widget.settings.viewMode;
+    final l = S(widget.settings.locale);
     final viewLabels = {
       ReaderViewMode.rtl: 'Manga RTL',
-      ReaderViewMode.ltr: 'Livre LTR',
+      ReaderViewMode.ltr: l.bookLtrLabel,
       ReaderViewMode.webtoon: 'Webtoon',
     };
     final orientLabels = {
-      OrientationLockMode.auto: 'Rot. Auto',
+      OrientationLockMode.auto: l.rotAutoLabel,
       OrientationLockMode.portrait: 'Portrait',
-      OrientationLockMode.landscape: 'Paysage',
+      OrientationLockMode.landscape: l.landscapeLabel,
     };
 
     return Focus(

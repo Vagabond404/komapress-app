@@ -92,6 +92,14 @@ class S {
   String get autoCropDesc => fr ? 'Zoom léger pour supprimer les bords blancs' : 'Subtle crop to trim white page borders';
   String get bookmarksTitle => fr ? 'Marque-pages' : 'Bookmarks';
   String get addBookmark => fr ? 'Ajouter un marque-page' : 'Add bookmark';
+  String get pageUnavailable => fr ? 'Page indisponible' : 'Page unavailable';
+  String get offlineLabel => fr ? 'hors-ligne' : 'offline';
+  String get endOfSeries => fr ? 'Fin de la série atteinte.' : 'Reached end of series.';
+  String get startOfSeries => fr ? 'Début de la série.' : 'Start of series.';
+  String get bookLtrLabel => fr ? 'Livre LTR' : 'Book LTR';
+  String get rotAutoLabel => fr ? 'Rot. Auto' : 'Auto Rot.';
+  String get landscapeLabel => fr ? 'Paysage' : 'Landscape';
+  String get noteSaved => fr ? 'Note enregistrée dans SQLite' : 'Note saved to SQLite';
   String get readBtn => fr ? 'Lire' : 'Read';
   String get resumeBtn => fr ? 'Reprendre' : 'Resume';
   String get volumesAndChapters => fr ? 'Tomes & Chapitres' : 'Volumes & Chapters';

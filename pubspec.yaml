@@ -1,7 +1,7 @@
 name: komapress
 description: KomaPress - Fast E-Ink Paper manga & book reader with multi-account support, local CBZ/ZIP reading, and hybrid server/local sync.
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.1.1+3
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
