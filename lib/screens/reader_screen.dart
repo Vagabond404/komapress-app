@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/kavita_models.dart';
 import '../services/app_settings.dart';
 import '../services/kavita_api.dart';
+import '../services/local_db_service.dart';
 import '../services/offline_manager.dart';
 import '../services/page_cache_service.dart';
 import '../services/reading_stats_service.dart';
@@ -55,6 +57,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _showHud = false;
   bool _fullscreen = true;
   bool _autoQueuedNext = false;
+  int _komaStep = 0; // 0..3 quadrant step when komaPanelZoom is active
+  Offset? _loupePos; // Long-press magnifier position
+  final Map<int, bool> _widePages = {};
   final Map<int, Future<File?>> _pageFutures = {};
 
   static const ColorFilter _invertFilter = ColorFilter.matrix(<double>[
@@ -129,6 +134,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
       await widget.onLocalProgress!(page);
     }
     await widget.offlineManager.updateLocalLastPage(_chapter.id, page);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('kp_widget_title', widget.seriesName);
+    await prefs.setString('kp_widget_progress', 'Page ${page + 1} / ${_chapter.pages}');
+    await LocalDbService().recordDailyProgress(widget.api.activeAccountId, pages: 1);
     await widget.api.saveProgress(
       volumeId: _chapter.volumeId,
       chapterId: _chapter.id,
@@ -225,8 +234,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
-  void _nextPage() => _goToPage(_currentPage + _step);
-  void _prevPage() => _goToPage(_currentPage - _step);
+  void _nextPage() {
+    if (widget.settings.komaPanelZoom && widget.settings.viewMode != ReaderViewMode.webtoon) {
+      if (_komaStep < 3) {
+        setState(() => _komaStep++);
+        return;
+      }
+      setState(() => _komaStep = 0);
+    }
+    _goToPage(_currentPage + _step);
+  }
+
+  void _prevPage() {
+    if (widget.settings.komaPanelZoom && widget.settings.viewMode != ReaderViewMode.webtoon) {
+      if (_komaStep > 0) {
+        setState(() => _komaStep--);
+        return;
+      }
+      setState(() => _komaStep = 3);
+    }
+    _goToPage(_currentPage - _step);
+  }
 
   Future<void> _switchAdjacentChapter(int delta) async {
     if (widget.allChapters.isEmpty) return;
@@ -314,6 +342,26 @@ class _ReaderScreenState extends State<ReaderScreen> {
         );
         if (widget.settings.autoCropMargins) {
           img = ClipRect(child: Transform.scale(scale: 1.08, child: img));
+        }
+        if (widget.settings.komaPanelZoom && widget.settings.viewMode != ReaderViewMode.webtoon) {
+          final rtl = widget.settings.viewMode == ReaderViewMode.rtl;
+          final isRightCol = rtl ? (_komaStep == 0 || _komaStep == 2) : (_komaStep == 1 || _komaStep == 3);
+          final isTopRow = _komaStep < 2;
+          final align = Alignment(isRightCol ? 0.85 : -0.85, isTopRow ? -0.85 : 0.85);
+          img = ClipRect(child: Transform.scale(scale: 1.85, alignment: align, child: img));
+        }
+        final c = widget.settings.einkContrast;
+        if ((c - 1.0).abs() > 0.02) {
+          final t = 128.0 * (1.0 - c);
+          img = ColorFiltered(
+            colorFilter: ColorFilter.matrix(<double>[
+              c, 0, 0, 0, t,
+              0, c, 0, 0, t,
+              0, 0, c, 0, t,
+              0, 0, 0, 1, 0,
+            ]),
+            child: img,
+          );
         }
         if (widget.settings.nightMode && widget.settings.invertPagesInNight) {
           img = ColorFiltered(colorFilter: _invertFilter, child: img);
@@ -486,13 +534,32 @@ class _ReaderScreenState extends State<ReaderScreen> {
       OrientationLockMode.landscape: 'Paysage',
     };
 
-    return Scaffold(
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (_, event) {
+        if (!widget.settings.volumeKeyPaging || event is! KeyDownEvent) {
+          return KeyEventResult.ignored;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.audioVolumeDown) {
+          _nextPage();
+          return KeyEventResult.handled;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.audioVolumeUp) {
+          _prevPage();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Scaffold(
       backgroundColor: p.paper,
       body: Stack(
         children: [
           GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTapUp: (d) => _handleTap(d, width),
+            onLongPressStart: (d) => setState(() => _loupePos = d.globalPosition),
+            onLongPressMoveUpdate: (d) => setState(() => _loupePos = d.globalPosition),
+            onLongPressEnd: (_) => setState(() => _loupePos = null),
             child: viewMode == ReaderViewMode.webtoon
                 ? ListView.builder(
                     controller: _webtoonController,
@@ -597,6 +664,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           color: p.ink,
                         ),
                         onPressed: () => widget.settings.setNightMode(!widget.settings.nightMode),
+                      ),
+                      IconButton(
+                        tooltip: 'Note / Quote',
+                        icon: Icon(Icons.edit_note_outlined, color: p.ink),
+                        onPressed: () => _showNoteDialog(p),
                       ),
                       IconButton(
                         tooltip: 'Marque-page',
@@ -735,6 +807,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 _applyOrientation(next);
                               },
                             ),
+                            const SizedBox(width: 8),
+                            _HudChip(
+                              icon: Icons.grid_view_outlined,
+                              label: 'Koma Zoom',
+                              active: widget.settings.komaPanelZoom,
+                              onTap: () {
+                                setState(() => _komaStep = 0);
+                                widget.settings.setKomaPanelZoom(!widget.settings.komaPanelZoom);
+                              },
+                            ),
+                            const SizedBox(width: 8),
+                            _HudChip(
+                              icon: Icons.bolt_outlined,
+                              label: '0-Flash',
+                              active: widget.settings.zeroFlashEink,
+                              onTap: () => widget.settings.setZeroFlashEink(!widget.settings.zeroFlashEink),
+                            ),
                           ],
                         ),
                       ),
@@ -743,9 +832,71 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 ),
               ),
             ),
+          if (_loupePos != null)
+            Positioned(
+              left: (_loupePos!.dx - 68).clamp(0.0, width - 136),
+              top: (_loupePos!.dy - 150).clamp(0.0, MediaQuery.of(context).size.height - 136),
+              child: const RawMagnifier(
+                size: Size(136, 136),
+                magnificationScale: 2.2,
+                decoration: MagnifierDecoration(
+                  shape: CircleBorder(side: BorderSide(color: Color(0xFF141413), width: 2.5)),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+    );
+  }
+
+  Future<void> _showNoteDialog(EinkPalette p) async {
+    final quoteCtrl = TextEditingController();
+    final noteCtrl = TextEditingController();
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: p.paperBright,
+        title: Text('Note · Page ${_currentPage + 1}', style: TextStyle(color: p.ink, fontWeight: FontWeight.w800)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: quoteCtrl,
+              decoration: const InputDecoration(labelText: 'Quote (optional)'),
+              maxLines: 2,
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: noteCtrl,
+              decoration: const InputDecoration(labelText: 'Your note'),
+              maxLines: 3,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
         ],
       ),
     );
+    if (saved == true && (noteCtrl.text.trim().isNotEmpty || quoteCtrl.text.trim().isNotEmpty)) {
+      await LocalDbService().addReadingNote(ReadingNoteEntry(
+        accountId: widget.api.activeAccountId,
+        seriesId: widget.seriesId,
+        chapterId: _chapter.id,
+        seriesName: widget.seriesName,
+        page: _currentPage + 1,
+        quote: quoteCtrl.text.trim(),
+        note: noteCtrl.text.trim(),
+        createdAtMs: DateTime.now().millisecondsSinceEpoch,
+      ));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(backgroundColor: p.ink, content: const Text('Note saved to SQLite')),
+        );
+      }
+    }
   }
 }
 

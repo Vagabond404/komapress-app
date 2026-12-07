@@ -11,6 +11,7 @@ import '../services/page_cache_service.dart';
 import '../services/reading_stats_service.dart';
 import '../theme/eink_theme.dart';
 import '../widgets/eink_widgets.dart';
+import 'epub_reader_screen.dart';
 import 'reader_screen.dart';
 import 'series_detail_screen.dart';
 
@@ -132,12 +133,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Future<void> _importLocalCbz() async {
     final res = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['cbz', 'zip'],
+      allowedExtensions: ['cbz', 'zip', 'cbr', 'cb7', 'epub'],
     );
     if (res == null || res.files.single.path == null) return;
     setState(() => _loading = true);
     try {
-      await widget.localLib.importCbz(
+      await widget.localLib.importArchive(
         accountId: widget.api.activeAccountId,
         sourcePath: res.files.single.path!,
       );
@@ -152,8 +153,92 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  Future<void> _importLocalFolder() async {
+    final dirPath = await FilePicker.platform.getDirectoryPath();
+    if (dirPath == null) return;
+    setState(() => _loading = true);
+    try {
+      final count = await widget.localLib.importFolder(
+        accountId: widget.api.activeAccountId,
+        folderPath: dirPath,
+      );
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Imported $count archive(s) from folder.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
+    }
+  }
+
+  Future<void> _editLocalMetadata(KavitaSeries s) async {
+    if (s.id >= 0) return;
+    final row = await widget.localLib.getLocalBookRow(widget.api.activeAccountId, s.id);
+    if (row == null || !mounted) return;
+    final titleCtrl = TextEditingController(text: row['title'] as String? ?? s.displayTitle);
+    final authorCtrl = TextEditingController(text: row['author'] as String? ?? '');
+    final tagsCtrl = TextEditingController(text: row['tags'] as String? ?? '');
+    final p = EinkPalette.of(context);
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: p.paperBright,
+        title: Text('Edit Local Metadata', style: TextStyle(color: p.ink, fontWeight: FontWeight.w800)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: titleCtrl, decoration: const InputDecoration(labelText: 'Title')),
+            const SizedBox(height: 8),
+            TextField(controller: authorCtrl, decoration: const InputDecoration(labelText: 'Author')),
+            const SizedBox(height: 8),
+            TextField(controller: tagsCtrl, decoration: const InputDecoration(labelText: 'Tags (comma-separated)')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
+        ],
+      ),
+    );
+    if (saved == true) {
+      await widget.localLib.db.updateLocalBookMetadata(
+        bookId: s.id.abs(),
+        title: titleCtrl.text.trim().isEmpty ? s.displayTitle : titleCtrl.text.trim(),
+        author: authorCtrl.text.trim(),
+        tags: tagsCtrl.text.trim(),
+      );
+      _load();
+    }
+  }
+
   void _openSeries(KavitaSeries s) async {
     if (s.id < 0) {
+      final row = await widget.localLib.getLocalBookRow(widget.api.activeAccountId, s.id);
+      if (row != null && (row['format'] as String? ?? 'cbz') == 'epub') {
+        final chapters = await widget.localLib.loadEpubChapters(row['file_path'] as String);
+        if (!mounted || chapters.isEmpty) return;
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => EpubReaderScreen(
+              title: s.displayTitle,
+              chapters: chapters,
+              initialChapter: s.pagesRead.clamp(0, chapters.length - 1),
+              settings: widget.settings,
+              onProgress: (ch) => widget.localLib.db.updateLocalBookProgress(s.id.abs(), ch + 1),
+            ),
+          ),
+        );
+        _load();
+        return;
+      }
       final files = await widget.localLib.getPageFiles(widget.api.activeAccountId, s.id);
       if (!mounted || files.isEmpty) return;
       await Navigator.push(
@@ -259,6 +344,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     tooltip: l.importCbz,
                     onPressed: _importLocalCbz,
                     icon: Icon(Icons.add_box_outlined, color: p.ink),
+                  ),
+                  IconButton(
+                    tooltip: 'Import Folder',
+                    onPressed: _importLocalFolder,
+                    icon: Icon(Icons.create_new_folder_outlined, color: p.ink),
                   ),
                 ],
               ),
@@ -429,10 +519,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ),
       itemBuilder: (context, i) {
         final s = _series[i];
-        return EinkSeriesCard(
-          series: s,
-          coverUrl: widget.api.seriesCoverUrl(s.id),
-          onTap: () => _openSeries(s),
+        return GestureDetector(
+          onLongPress: s.id < 0 ? () => _editLocalMetadata(s) : null,
+          child: EinkSeriesCard(
+            series: s,
+            coverUrl: widget.api.seriesCoverUrl(s.id),
+            onTap: () => _openSeries(s),
+          ),
         );
       },
     );

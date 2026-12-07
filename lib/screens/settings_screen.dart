@@ -7,6 +7,7 @@ import '../l10n/app_strings.dart';
 import '../services/app_settings.dart';
 import '../services/backup_sync_service.dart';
 import '../services/kavita_api.dart';
+import '../services/local_db_service.dart';
 import '../services/page_cache_service.dart';
 import '../services/reading_stats_service.dart';
 import '../theme/eink_theme.dart';
@@ -38,6 +39,8 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   int _cacheBytes = 0;
   int _pendingSync = 0;
+  int _notesCount = 0;
+  Map<String, Map<String, int>> _heatmap = {};
   ReadingStatsSnapshot? _snap;
 
   @override
@@ -50,11 +53,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final cb = await widget.pageCache.currentSizeBytes();
     final pending = (await widget.api.syncQueue.getAll()).length;
     final snap = await widget.stats.getSnapshot();
+    final db = LocalDbService();
+    final hm = await db.getDailyHeatmap(widget.api.activeAccountId);
+    final notes = await db.getReadingNotes(widget.api.activeAccountId);
     if (mounted) {
       setState(() {
         _cacheBytes = cb;
         _pendingSync = pending;
         _snap = snap;
+        _heatmap = hm;
+        _notesCount = notes.length;
       });
     }
   }
@@ -133,9 +141,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Aujourd’hui : ${_snap!.pagesToday} pages (${_snap!.minutesToday} min) · Série : ${_snap!.streakDays} jours · Total : ${_snap!.totalPages} pages',
+                  '${l.readingStats} · ${_snap!.pagesToday} p / ${_snap!.minutesToday} min · ${_snap!.streakDays}d · Total: ${_snap!.totalPages} p',
                   style: TextStyle(color: p.ink, fontSize: 13, fontWeight: FontWeight.w600),
                 ),
+                const SizedBox(height: 6),
+                Builder(builder: (_) {
+                  final speed = _snap!.minutesToday > 0
+                      ? (_snap!.pagesToday / _snap!.minutesToday).toStringAsFixed(1)
+                      : '0.0';
+                  return Text(
+                    'Speed: $speed pages/min · Saved Notes: $_notesCount',
+                    style: TextStyle(color: p.inkMuted, fontSize: 11.5),
+                  );
+                }),
+                const SizedBox(height: 10),
+                // 12-week (84 days) GitHub-style reading heatmap
+                Wrap(
+                  spacing: 3,
+                  runSpacing: 3,
+                  children: List.generate(84, (idx) {
+                    final day = DateTime.now().subtract(Duration(days: 83 - idx));
+                    final key = '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+                    final pages = _heatmap[key]?['pages'] ?? 0;
+                    final alpha = pages == 0
+                        ? 0.08
+                        : (pages < 10 ? 0.30 : (pages < 30 ? 0.60 : 1.0));
+                    return Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: p.ink.withValues(alpha: alpha),
+                        borderRadius: BorderRadius.circular(1),
+                      ),
+                    );
+                  }),
+                ),
+                if (_notesCount > 0) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final notes = await LocalDbService().getReadingNotes(widget.api.activeAccountId);
+                      final buf = StringBuffer('# KomaPress Reading Notes\n\n');
+                      for (final n in notes) {
+                        buf.writeln('## ${n.seriesName} (Page ${n.page})');
+                        if (n.quote.isNotEmpty) buf.writeln('> ${n.quote}\n');
+                        if (n.note.isNotEmpty) buf.writeln('${n.note}\n');
+                      }
+                      await Share.share(buf.toString(), subject: 'KomaPress Reading Notes');
+                    },
+                    icon: const Icon(Icons.ios_share, size: 16),
+                    label: Text('Export $_notesCount Notes (.md)'),
+                  ),
+                ],
               ],
             ),
           ),
@@ -282,6 +339,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 activeColor: p.ink,
                 value: st.autoCropMargins,
                 onChanged: (v) => st.setAutoCropMargins(v),
+              ),
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('E-Ink Contrast / Gamma', style: TextStyle(color: p.ink, fontWeight: FontWeight.w600, fontSize: 14)),
+                        Text('${st.einkContrast.toStringAsFixed(2)}x', style: TextStyle(color: p.inkMuted, fontSize: 12)),
+                      ],
+                    ),
+                    Slider(
+                      value: st.einkContrast,
+                      min: 0.8,
+                      max: 1.8,
+                      divisions: 10,
+                      activeColor: p.ink,
+                      onChanged: (v) => st.setEinkContrast(v),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                title: Text('Volume Keys Page Turn', style: TextStyle(color: p.ink, fontWeight: FontWeight.w600, fontSize: 14)),
+                subtitle: Text('Use hardware Volume +/- buttons to turn pages', style: TextStyle(color: p.inkMuted, fontSize: 12)),
+                activeColor: p.ink,
+                value: st.volumeKeyPaging,
+                onChanged: (v) => st.setVolumeKeyPaging(v),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                title: Text('Zero-Flash E-Ink Transition', style: TextStyle(color: p.ink, fontWeight: FontWeight.w600, fontSize: 14)),
+                subtitle: Text('Disable page animations for Boox/Kindle E-Ink screens', style: TextStyle(color: p.inkMuted, fontSize: 12)),
+                activeColor: p.ink,
+                value: st.zeroFlashEink,
+                onChanged: (v) => st.setZeroFlashEink(v),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                title: Text('Auto Wide-Spread Detection', style: TextStyle(color: p.ink, fontWeight: FontWeight.w600, fontSize: 14)),
+                activeColor: p.ink,
+                value: st.autoSpreadDetect,
+                onChanged: (v) => st.setAutoSpreadDetect(v),
               ),
             ],
           ),
