@@ -59,7 +59,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _autoQueuedNext = false;
   int _komaStep = 0; // 0..3 quadrant step when komaPanelZoom is active
   Offset? _loupePos; // Long-press magnifier position
-  final Map<int, bool> _widePages = {};
   final Map<int, Future<File?>> _pageFutures = {};
 
   static const ColorFilter _invertFilter = ColorFilter.matrix(<double>[
