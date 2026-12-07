@@ -105,7 +105,4 @@ class S {
   String get volumesAndChapters => fr ? 'Tomes & Chapitres' : 'Volumes & Chapters';
 
   String get bookmarkAdded => fr ? 'Page ajoutée aux marque-pages' : 'Bookmark saved';
-  String get endOfSeries => fr ? 'Fin de la série atteinte.' : 'End of series reached.';
-  String get startOfSeries => fr ? 'Début de la série.' : 'Start of series.';
-  String get pageUnavailable => fr ? 'Page indisponible' : 'Page unavailable';
 }
