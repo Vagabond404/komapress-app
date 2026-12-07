@@ -264,7 +264,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         Text(l.pureWhite, style: TextStyle(color: p.inkMuted, fontSize: 11)),
                         GestureDetector(
-                          onTap: () => st.setPaperWarmth(0.15),
+                          onTap: () => st.setPaperWarmth(0.20),
                           child: Text(l.defaultWarmth, style: TextStyle(color: p.ink, fontSize: 11, fontWeight: FontWeight.w700, decoration: TextDecoration.underline)),
                         ),
                         Text(l.warmSepia, style: TextStyle(color: p.inkMuted, fontSize: 11)),

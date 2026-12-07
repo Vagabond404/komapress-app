@@ -28,10 +28,10 @@ class AppSettings extends ChangeNotifier {
 
   String locale = 'en';
   bool nightMode = false;
-  double paperWarmth = 0.15;
-  ReaderViewMode viewMode = ReaderViewMode.rtl;
+  double paperWarmth = 0.20;
+  ReaderViewMode viewMode = ReaderViewMode.ltr;
   bool spreadMode = false;
-  TapGestureMode gestureMode = TapGestureMode.manga;
+  TapGestureMode gestureMode = TapGestureMode.book;
   bool autoDownloadNext = true;
   bool invertPagesInNight = true;
   double readerBrightness = 1.0;
@@ -51,10 +51,10 @@ class AppSettings extends ChangeNotifier {
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
     nightMode = p.getBool(_kNight) ?? false;
-    paperWarmth = (p.getDouble(_kWarmth) ?? 0.15).clamp(0.0, 1.0);
-    viewMode = ReaderViewMode.values[(p.getInt(_kViewMode) ?? 0).clamp(0, 2)];
+    paperWarmth = (p.getDouble(_kWarmth) ?? 0.20).clamp(0.0, 1.0);
+    viewMode = ReaderViewMode.values[(p.getInt(_kViewMode) ?? 1).clamp(0, 2)];
     spreadMode = p.getBool(_kSpread) ?? false;
-    gestureMode = TapGestureMode.values[(p.getInt(_kGesture) ?? 0).clamp(0, 2)];
+    gestureMode = TapGestureMode.values[(p.getInt(_kGesture) ?? 1).clamp(0, 2)];
     autoDownloadNext = p.getBool(_kAutoNext) ?? true;
     invertPagesInNight = p.getBool(_kInvertNight) ?? true;
     readerBrightness = (p.getDouble(_kBrightness) ?? 1.0).clamp(0.35, 1.0);

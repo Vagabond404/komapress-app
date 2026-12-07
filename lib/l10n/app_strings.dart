@@ -59,7 +59,7 @@ class S {
   String get invertPages => fr ? 'Inverser les pages manga la nuit' : 'Invert manga pages in night mode';
   String get paperWarmth => fr ? 'Teinte du papier (chaleur)' : 'Paper Tone (Warmth)';
   String get pureWhite => fr ? 'Blanc pur' : 'Pure white';
-  String get defaultWarmth => fr ? 'Défaut (15%)' : 'Default (15%)';
+  String get defaultWarmth => fr ? 'Défaut (20%)' : 'Default (20%)';
   String get warmSepia => fr ? 'Sépia chaud' : 'Warm sepia';
   String get defaultViewMode => fr ? 'Mode de lecture par défaut' : 'Default Reading Mode';
   String get tapGestures => fr ? 'Gestes de tap (tourner les pages)' : 'Tap Gestures (Page Turn)';

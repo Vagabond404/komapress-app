@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,7 @@ import '../services/local_db_service.dart';
 import '../services/offline_manager.dart';
 import '../services/page_cache_service.dart';
 import '../services/reading_stats_service.dart';
+import '../services/smart_panel_service.dart';
 import '../theme/eink_theme.dart';
 
 class ReaderScreen extends StatefulWidget {
@@ -58,9 +60,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _showHud = false;
   bool _fullscreen = true;
   bool _autoQueuedNext = false;
-  int _komaStep = 0; // 0..3 quadrant step when komaPanelZoom is active
+  int _komaStep = 0; // Active smart-panel index when komaPanelZoom is active
+  bool _jumpToLastPanelOnPrev = false;
   Offset? _loupePos; // Long-press magnifier position
   final Map<int, Future<File?>> _pageFutures = {};
+  final Map<int, PagePanelResult> _panelResults = {};
 
   static const ColorFilter _invertFilter = ColorFilter.matrix(<double>[
     -1,  0,  0, 0, 255,
@@ -182,6 +186,25 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return _pageFutures.putIfAbsent(page, () => _loadPageFile(page));
   }
 
+  void _ensurePanels(int page) {
+    if (!widget.settings.komaPanelZoom || widget.settings.viewMode == ReaderViewMode.webtoon) return;
+    if (page < 0 || page >= _chapter.pages) return;
+    if (_panelResults.containsKey(page)) return;
+    final rtl = widget.settings.viewMode == ReaderViewMode.rtl;
+    _getFutureFor(page).then((file) async {
+      if (file == null || !mounted) return;
+      final res = await SmartPanelService.detectPanels(file, rtl: rtl);
+      if (!mounted) return;
+      setState(() {
+        _panelResults[page] = res;
+        if (page == _currentPage && _jumpToLastPanelOnPrev) {
+          _jumpToLastPanelOnPrev = false;
+          _komaStep = (res.panels.length - 1).clamp(0, 99);
+        }
+      });
+    }).catchError((_) {});
+  }
+
   void _precacheAround(int page) {
     final targets = [page, page + 1, page + 2, page + 3, page - 1];
     for (final p in targets) {
@@ -191,6 +214,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
           precacheImage(FileImage(file), context);
         }
       }).catchError((_) {});
+    }
+    if (widget.settings.komaPanelZoom) {
+      _ensurePanels(page);
+      _ensurePanels(page + 1);
+      _ensurePanels(page - 1);
     }
     _maybeAutoDownloadNext(page);
   }
@@ -248,11 +276,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   void _nextPage() {
     if (widget.settings.komaPanelZoom && widget.settings.viewMode != ReaderViewMode.webtoon) {
-      if (_komaStep < 3) {
+      final panels = _panelResults[_currentPage]?.panels;
+      final count = panels?.length ?? 1;
+      if (_komaStep + 1 < count) {
         setState(() => _komaStep++);
         return;
       }
-      setState(() => _komaStep = 0);
+      setState(() {
+        _komaStep = 0;
+        _jumpToLastPanelOnPrev = false;
+      });
     }
     _goToPage(_currentPage + _step);
   }
@@ -263,7 +296,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
         setState(() => _komaStep--);
         return;
       }
-      setState(() => _komaStep = 3);
+      final prevPage = _currentPage - _step;
+      final prevPanels = _panelResults[prevPage]?.panels;
+      setState(() {
+        if (prevPanels != null && prevPanels.isNotEmpty) {
+          _komaStep = prevPanels.length - 1;
+          _jumpToLastPanelOnPrev = false;
+        } else {
+          _komaStep = 0;
+          _jumpToLastPanelOnPrev = true;
+        }
+      });
     }
     _goToPage(_currentPage - _step);
   }
@@ -357,11 +400,52 @@ class _ReaderScreenState extends State<ReaderScreen> {
           img = ClipRect(child: Transform.scale(scale: 1.08, child: img));
         }
         if (widget.settings.komaPanelZoom && widget.settings.viewMode != ReaderViewMode.webtoon) {
-          final rtl = widget.settings.viewMode == ReaderViewMode.rtl;
-          final isRightCol = rtl ? (_komaStep == 0 || _komaStep == 2) : (_komaStep == 1 || _komaStep == 3);
-          final isTopRow = _komaStep < 2;
-          final align = Alignment(isRightCol ? 0.85 : -0.85, isTopRow ? -0.85 : 0.85);
-          img = ClipRect(child: Transform.scale(scale: 1.85, alignment: align, child: img));
+          final res = _panelResults[pageIndex];
+          if (res == null) {
+            _ensurePanels(pageIndex);
+          } else if (res.panels.isNotEmpty) {
+            final idx = (pageIndex == _currentPage ? _komaStep : 0).clamp(0, res.panels.length - 1);
+            final panel = res.panels[idx];
+            if (panel.width < 0.94 || panel.height < 0.94) {
+              final baseImg = img;
+              img = LayoutBuilder(
+                builder: (ctx, box) {
+                  final vw = box.maxWidth;
+                  final vh = box.maxHeight;
+                  if (vw <= 0 || vh <= 0) return baseImg;
+                  final fitted = applyBoxFit(
+                    BoxFit.contain,
+                    Size(res.imageWidth.toDouble(), res.imageHeight.toDouble()),
+                    Size(vw, vh),
+                  );
+                  final rw = fitted.destination.width;
+                  final rh = fitted.destination.height;
+                  final ox = (vw - rw) / 2.0;
+                  final oy = (vh - rh) / 2.0;
+                  final panelW = math.max(1.0, rw * panel.width);
+                  final panelH = math.max(1.0, rh * panel.height);
+                  final scale = (math.min(vw / panelW, vh / panelH) * 0.94).clamp(1.0, 4.0);
+                  final px = ox + rw * panel.center.dx;
+                  final py = oy + rh * panel.center.dy;
+                  final tx = vw / 2.0 - px * scale;
+                  final ty = vh / 2.0 - py * scale;
+                  final matrix = Matrix4.identity()
+                    ..translate(tx, ty)
+                    ..scale(scale, scale, 1.0);
+                  return ClipRect(
+                    child: AnimatedContainer(
+                      duration: widget.settings.zeroFlashEink
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      curve: Curves.easeOutCubic,
+                      transform: matrix,
+                      child: SizedBox(width: vw, height: vh, child: Center(child: baseImg)),
+                    ),
+                  );
+                },
+              );
+            }
+          }
         }
         final c = widget.settings.einkContrast;
         if ((c - 1.0).abs() > 0.02) {
@@ -624,9 +708,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     color: p.paperBright.withValues(alpha: 0.9),
                     border: Border.all(color: p.rule, width: 1),
                   ),
-                  child: Text(
-                    '${_currentPage + 1} / ${_chapter.pages}',
-                    style: TextStyle(color: p.ink, fontSize: 10.5, fontWeight: FontWeight.w700),
+                  child: Builder(
+                    builder: (_) {
+                      final panels = _panelResults[_currentPage]?.panels;
+                      final panelBadge = (widget.settings.komaPanelZoom &&
+                              widget.settings.viewMode != ReaderViewMode.webtoon &&
+                              panels != null &&
+                              panels.length > 1)
+                          ? ' · P${(_komaStep + 1).clamp(1, panels.length)}/${panels.length}'
+                          : '';
+                      return Text(
+                        '${_currentPage + 1} / ${_chapter.pages}$panelBadge',
+                        style: TextStyle(color: p.ink, fontSize: 10.5, fontWeight: FontWeight.w700),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -827,8 +922,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               label: 'Koma Zoom',
                               active: widget.settings.komaPanelZoom,
                               onTap: () {
-                                setState(() => _komaStep = 0);
-                                widget.settings.setKomaPanelZoom(!widget.settings.komaPanelZoom);
+                                final next = !widget.settings.komaPanelZoom;
+                                setState(() {
+                                  _komaStep = 0;
+                                  _jumpToLastPanelOnPrev = false;
+                                });
+                                widget.settings.setKomaPanelZoom(next);
+                                if (next) {
+                                  _ensurePanels(_currentPage);
+                                  _ensurePanels(_currentPage + 1);
+                                }
                               },
                             ),
                             const SizedBox(width: 8),
