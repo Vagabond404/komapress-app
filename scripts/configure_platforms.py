@@ -73,30 +73,7 @@ def generate_mipmaps():
         icon.save(out_dir / "ic_launcher.png")
 
 
-def patch_gradle_compile_sdk():
-    root_gradle = ROOT / "android" / "build.gradle.kts"
-    if root_gradle.exists():
-        txt = root_gradle.read_text(encoding="utf-8")
-        snippet = """
-subprojects {
-    afterEvaluate {
-        if (plugins.hasPlugin("com.android.library")) {
-            extensions.findByName("android")?.let { ext ->
-                try {
-                    val m = ext.javaClass.getMethod("setCompileSdk", Int::class.javaPrimitiveType)
-                    m.invoke(ext, 36)
-                } catch (_: Exception) {}
-            }
-        }
-    }
-}
-"""
-        if "setCompileSdk" not in txt:
-            root_gradle.write_text(txt + "\n" + snippet, encoding="utf-8")
-
-
 if __name__ == "__main__":
     patch_manifest()
-    patch_gradle_compile_sdk()
     generate_mipmaps()
-    print("Configured AndroidManifest.xml, Gradle compileSdk, and generated E-Ink Paper mipmap icons.")
+    print("Configured AndroidManifest.xml and generated E-Ink Paper mipmap icons.")
