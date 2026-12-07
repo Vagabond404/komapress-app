@@ -1,0 +1,12 @@
+dist/
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+android/
+ios/
+linux/
+macos/
+windows/
+web/

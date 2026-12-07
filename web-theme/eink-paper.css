@@ -1,0 +1,746 @@
+/* ==========================================================================
+   KAVITA — E-INK PAPER UI THEME
+   Inspired by reMarkable / Kindle Scribe / Carta 1300 E-Ink displays.
+   Warm uncoated paper (#F4F1EA), matte carbon ink (#161615),
+   crisp 1px/1.5px borders, zero blur/glow, instant e-ink transitions.
+   ========================================================================== */
+
+html:has(body.bg-eink-paper) {
+  color-scheme: light !important;
+  background-color: #F4F1EA !important;
+}
+
+body.bg-eink-paper,
+:root .bg-eink-paper {
+  /* --- Core E-Ink Paper & Carbon Ink Tokens --- */
+  --eink-paper: #F4F1EA;
+  --eink-paper-bright: #FAF8F3;
+  --eink-paper-dim: #EAE5DA;
+  --eink-paper-deep: #DFD9CC;
+  --eink-ink: #161615;
+  --eink-ink-soft: #3B3934;
+  --eink-ink-muted: #6B675E;
+  --eink-rule: #CFC8B8;
+  --eink-rule-strong: #161615;
+  --eink-stamp-red: #A83222;
+  --eink-stamp-amber: #8C5A16;
+
+  /* --- Color Scheme & Primary Ink --- */
+  --color-scheme: light;
+  --theme-color: #F4F1EA;
+  --primary-color: #161615;
+  --primary-color-dark-shade: #2C2B28;
+  --primary-color-darker-shade: #3F3D39;
+  --primary-color-darkest-shade: #52504B;
+  --tile-color: #161615;
+
+  --error-color: #A83222;
+  --error-accent-color: #8E2618;
+  --warning-color: #8C5A16;
+  --info-color: #2E4A5B;
+  --success-color: #2A5B3C;
+  --bs-success-rgb: 42, 91, 60;
+
+  /* --- Typography --- */
+  --body-font-family: "Spartan", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --brand-font-family: "Spartan", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --html-font-size: 16px;
+  --body-text-color: #161615;
+  --text-muted-color: #6B675E;
+  --offwhite-text-color: #5C5850;
+  --white-text-color: #FAF8F3;
+  --detail-title-color: #161615;
+  --detail-subtitle-color: #4A4740;
+  --file-path-color: #5C5850;
+
+  /* --- Bootstrap & Body --- */
+  --bs-body-bg: #F4F1EA;
+  --bs-body-color: #161615;
+  --bs-primary-rgb: 22, 22, 21;
+  --bs-border-color: #CFC8B8;
+
+  /* --- Disable Colorscape (Keep Pure Paper) --- */
+  --colorscape-enabled: false;
+  --colorscape-primary-color: #F4F1EA;
+  --colorscape-lighter-color: #FAF8F3;
+  --colorscape-darker-color: #EAE5DA;
+  --colorscape-complementary-color: #DFD9CC;
+  --colorscape-primary-alpha-color: rgba(244, 241, 234, 0);
+  --colorscape-lighter-alpha-color: rgba(250, 248, 243, 0);
+  --colorscape-darker-alpha-color: rgba(234, 229, 218, 0);
+  --colorscape-complementary-alpha-color: rgba(223, 217, 204, 0);
+  --colorscape-primary-default-color: #F4F1EA;
+  --colorscape-lighter-default-color: #FAF8F3;
+  --colorscape-darker-default-color: #EAE5DA;
+  --colorscape-complementary-default-color: #DFD9CC;
+
+  /* --- Flat Paper Elevations (No Dark Mud) --- */
+  --elevation-layer0: rgba(250, 248, 243, 0);
+  --elevation-layer1: #FAF8F3;
+  --elevation-layer2: #F4F1EA;
+  --elevation-layer3: #FAF8F3;
+  --elevation-layer4: #EFECE4;
+  --elevation-layer5: #EAE5DA;
+  --elevation-layer6: #E5DFD2;
+  --elevation-layer7: #DFD9CC;
+  --elevation-layer8: #D8D1C2;
+  --elevation-layer9: #CFC8B8;
+  --elevation-layer10: #5C5850;
+
+  --elevation-layer0-dark: rgba(244, 241, 234, 0);
+  --elevation-layer1-dark: #FAF8F3;
+  --elevation-layer2-dark: #F4F1EA;
+  --elevation-layer3-dark: #EFECE4;
+  --elevation-layer4-dark: #EAE5DA;
+  --elevation-layer5-dark: #E5DFD2;
+  --elevation-layer6-dark: #DFD9CC;
+  --elevation-layer7-dark: #D8D1C2;
+  --elevation-layer8-dark: #CFC8B8;
+  --elevation-layer9-dark: #EFECE4;
+  --elevation-layer10-dark: rgba(22, 22, 21, 0.25);
+  --elevation-layer11-dark: rgba(22, 22, 21, 0.45);
+
+  --elevation-layer0-dark-solid: #F4F1EA;
+  --elevation-layer1-dark-solid: #FAF8F3;
+  --elevation-layer2-dark-solid: #EFECE4;
+  --elevation-layer3-dark-solid: #EAE5DA;
+  --elevation-layer4-dark-solid: #E5DFD2;
+  --elevation-layer5-dark-solid: #DFD9CC;
+  --elevation-layer6-dark-solid: #D8D1C2;
+  --elevation-layer7-dark-solid: #CFC8B8;
+  --elevation-layer8-dark-solid: #C6BEB0;
+  --elevation-layer9-dark-solid: #BDB5A5;
+
+  /* --- Icons & Scrollbar --- */
+  --btn-icon-filter: none;
+  --primary-color-scrollbar: #B8B0A0;
+  --default-state-scrollbar: #F4F1EA;
+
+  /* --- Top Navbar (Book Header) --- */
+  --navbar-bg-color: #FAF8F3;
+  --navbar-text-color: #161615;
+  --navbar-fa-icon-color: #161615;
+  --navbar-border-radius: 0;
+  --navbar-btn-hover-outline-color: #161615;
+  --navbar-header-margin: 0;
+  --navbar-header-mobile-x-margin: 0;
+  --navbar-header-mobile-y-margin: 0;
+  --nav-header-text-color: #161615;
+  --nav-header-bg-color: #EFECE4;
+  --searchbar-bg-color: #F4F1EA;
+
+  /* --- Side Navigation --- */
+  --side-nav-width: 14rem;
+  --side-nav-icon-size: 0.9rem;
+  --side-nav-bg-color: #EFECE4;
+  --side-nav-mobile-bg-color: #FAF8F3;
+  --side-nav-openclose-transition: 0.05s linear;
+  --side-nav-box-shadow: none;
+  --side-nav-mobile-box-shadow: 2px 0 0 #161615;
+  --side-nav-hover-text-color: #161615;
+  --side-nav-hover-bg-color: #E3DDD0;
+  --side-nav-text-color: #2D2C29;
+  --side-nav-header-text-color: #161615;
+  --side-nav-border-radius: 2px;
+  --side-nav-border: 1px solid #CFC8B8;
+  --side-nav-border-closed: 1px solid #CFC8B8;
+  --side-nav-border-transition: none;
+  --side-nav-companion-bar-transistion: none;
+  --side-nav-bg-color-transition: none;
+  --side-nav-closed-bg-color: #EFECE4;
+  --side-nav-item-active-color: #161615;
+  --side-nav-item-active-text-color: #161615;
+  --side-nav-active-bg-color: #E3DDD0;
+  --side-nav-overlay-color: rgba(22, 22, 21, 0.35);
+  --side-nav-item-color: transparent;
+  --side-nav-item-closed-color: #5C5850;
+  --side-nav-item-closed-hover-color: #161615;
+  --pref-side-nav-header-text-color: #161615;
+
+  /* --- Nav Tabs & Links --- */
+  --nav-tab-border-color: #CFC8B8;
+  --nav-tab-text-color: #5C5850;
+  --nav-tab-bg-color: transparent;
+  --nav-tab-border-width: 0 0 2px 0;
+  --nav-tab-hover-border-color: #161615;
+  --nav-tab-active-text-color: #161615;
+  --nav-tab-border-hover-color: #161615;
+  --nav-tab-hover-text-color: #161615;
+  --nav-tab-hover-bg-color: transparent;
+  --nav-tab-border-top: transparent;
+  --nav-tab-border-left: transparent;
+  --nav-tab-border-bottom: #161615;
+  --nav-tab-border-right: transparent;
+  --nav-tab-hover-border-top: transparent;
+  --nav-tab-hover-border-left: transparent;
+  --nav-tab-hover-border-bottom: #161615;
+  --nav-tab-hover-border-right: transparent;
+  --nav-tab-active-hover-bg-color: transparent;
+  --nav-link-bg-color: #161615;
+  --nav-link-active-text-color: #FAF8F3;
+  --nav-link-text-color: #5C5850;
+
+  /* --- Cards (Series / Volumes / Chapters) --- */
+  --card-bg-color: #FAF8F3;
+  --card-body-bg-color: #FAF8F3;
+  --card-text-color: #161615;
+  --card-title-text-color: #161615;
+  --card-border-width: 1px;
+  --card-border-style: solid;
+  --card-border-color: #CFC8B8;
+  --card-border-radius: 2px;
+  --card-progress-bar-color: #161615;
+  --card-progress-height: 0.25rem;
+  --card-progress-triangle-size: 1.5rem;
+  --card-overlay-bg-color: rgba(244, 241, 234, 0);
+  --card-overlay-hover-bg-color: rgba(244, 241, 234, 0.22);
+  --card-overlay-text-color: #161615;
+  --card-hover-text-color: #161615;
+  --card-hover-bg-color: #EFECE4;
+  --card-list-item-bg-color: #FAF8F3;
+
+  --card-download-indicator-icon-color: #FAF8F3;
+  --card-download-indicator-box-shadow: 0 0 0 1px #161615;
+  --card-download-indicator-active-color: #161615;
+  --card-download-indicator-active-track-color: #CFC8B8;
+  --card-download-indicator-completed-color: #161615;
+  --card-download-indicator-queued-color: #6B675E;
+
+  /* --- Carousels --- */
+  --carousel-header-text-color: #161615;
+  --carousel-header-text-decoration: none;
+  --carousel-hover-header-text-decoration: underline;
+  --carousel-btn-color: #161615;
+
+  /* --- Inputs & Forms --- */
+  --input-bg-color: #FAF8F3;
+  --input-bg-readonly-color: #EAE5DA;
+  --input-focused-border-color: #161615;
+  --input-text-color: #161615;
+  --input-placeholder-color: #7D786E;
+  --input-border-color: #B8B0A0;
+  --input-focus-boxshadow-color: rgba(22, 22, 21, 0.18);
+  --input-hint-border-color: #B8B0A0;
+  --input-hint-text-color: #5C5850;
+  --input-range-color: #161615;
+  --input-range-active-color: #3B3934;
+  --slider-text-color: #161615;
+
+  --checkbox-checked-bg-color: #161615;
+  --checkbox-border-color: #161615;
+  --checkbox-focus-border-color: #161615;
+  --checkbox-focus-boxshadow-color: rgba(22, 22, 21, 0.2);
+  --radio-accent-color: #161615;
+  --radio-hover-accent-color: #2C2B28;
+  --radio-focus-boxshadow-color: rgba(22, 22, 21, 0.2);
+
+  /* --- Buttons (Crisp Ink & Paper) --- */
+  --btn-focus-boxshadow-color: rgba(22, 22, 21, 0.25);
+  --btn-focus-ring-width: 1px;
+  --btn-fa-icon-color: #161615;
+  --btn-disabled-bg-color: #EAE5DA;
+  --btn-disabled-text-color: #8B867C;
+  --btn-disabled-border-color: #CFC8B8;
+  --bs-btn-disabled-border-color: #CFC8B8;
+  --btn-actions-border-radius: 2px;
+  --btn-actions-hover-bg: #EAE5DA;
+
+  --btn-primary-text-color: #FAF8F3;
+  --btn-primary-bg-color: #161615;
+  --btn-primary-border-color: #161615;
+  --btn-primary-hover-text-color: #FAF8F3;
+  --btn-primary-hover-bg-color: #33322F;
+  --btn-primary-hover-border-color: #161615;
+  --btn-outline-primary-text-color: #161615;
+  --btn-primary-text-text-color: #161615;
+  --btn-primary-text-hover-color: #3B3934;
+
+  --btn-secondary-text-color: #161615;
+  --btn-secondary-bg-color: #FAF8F3;
+  --btn-secondary-border-color: #161615;
+  --btn-secondary-font-weight: 600;
+  --btn-outline-secondary-text-color: #161615;
+  --btn-secondary-text-text-color: #3B3934;
+  --btn-secondary-text-hover-color: #161615;
+
+  --btn-alt-bg-color: #EAE5DA;
+  --btn-alt-border-color: #161615;
+  --btn-alt-hover-bg-color: #DFD9CC;
+  --btn-alt-focus-bg-color: #D8D1C2;
+  --btn-alt-focus-boxshadow-color: rgba(22, 22, 21, 0.2);
+
+  --btn-warning-text-color: #161615;
+  --btn-warning-bg-color: #EFE6D2;
+  --btn-warning-border-color: #8C5A16;
+  --btn-warning-hover-text-color: #161615;
+  --btn-warning-hover-bg-color: #E3D5B7;
+  --btn-warning-hover-border-color: #8C5A16;
+  --btn-outline-warning-text-color: #8C5A16;
+  --btn-warning-text-text-color: #8C5A16;
+  --btn-warning-text-hover-color: #6E4610;
+
+  --btn-danger-text-color: #FAF8F3;
+  --btn-danger-bg-color: #A83222;
+  --btn-danger-border-color: #A83222;
+  --btn-danger-hover-text-color: #FAF8F3;
+  --btn-danger-hover-bg-color: #8A2619;
+  --btn-danger-hover-border-color: #8A2619;
+  --btn-outline-danger-text-color: #A83222;
+  --btn-outline-danger-hover-text-color: #FAF8F3;
+  --btn-danger-text-text-color: #A83222;
+  --btn-danger-text-hover-color: #8A2619;
+
+  /* --- Modals, Drawers, Popovers, Dropdowns --- */
+  --modal-bg-color: #FAF8F3;
+  --modal-body-bg-color: #FAF8F3;
+  --modal-footer-bg-color: #EFECE4;
+  --modal-footer-border-top-color: #CFC8B8;
+
+  --drawer-bg-color: #FAF8F3;
+  --drawer-text-color: #161615;
+
+  --popover-body-bg-color: #FAF8F3;
+  --popover-body-text-color: #161615;
+  --popover-outerarrow-color: #161615;
+  --popover-arrow-color: #FAF8F3;
+  --popover-bg-color: #FAF8F3;
+  --popover-border-color: #161615;
+
+  --dropdown-item-hover-text-color: #FAF8F3;
+  --dropdown-item-hover-bg-color: #161615;
+  --dropdown-item-text-color: #161615;
+  --dropdown-item-bg-color: #FAF8F3;
+  --dropdown-overlay-color: #EFECE4;
+
+  --tooltip-bg-color: #161615;
+  --tooltip-outline-color: #161615;
+  --tooltip-caret-color: #161615;
+
+  /* --- Accordions & List Groups --- */
+  --accordion-surface-bg-color: #FAF8F3;
+  --accordion-header-text-color: #161615;
+  --accordion-header-bg-color: transparent;
+  --accordion-body-bg-color: #FAF8F3;
+  --accordion-body-border-color: #CFC8B8;
+  --accordion-body-text-color: #161615;
+  --accordion-header-collapsed-text-color: #161615;
+  --accordion-header-collapsed-bg-color: transparent;
+  --accordion-active-body-bg-color: #FAF8F3;
+  --accordion-body-box-shadow: none;
+  --accordion-hairline-color: #CFC8B8;
+  --accordion-subtitle-text-color: #5C5850;
+  --accordion-meta-text-color: #6B675E;
+  --accordion-chevron-color: #3B3934;
+  --accordion-chevron-hover-color: #161615;
+  --accordion-border-hover-color: #161615;
+  --accordion-radius: 2px;
+
+  --list-group-item-text-color: #161615;
+  --list-group-item-bg-color: #FAF8F3;
+  --search-list-group-item-bg-color: #FAF8F3;
+  --list-group-hover-text-color: #161615;
+  --list-group-hover-bg-color: #EAE5DA;
+  --list-group-item-border-color: #CFC8B8;
+
+  /* --- Tables, Settings, Badges, Tags --- */
+  --setting-header-text-color: #161615;
+  --setting-break-color: #CFC8B8;
+  --table-header-bg-color: #EAE5DA;
+  --table-header-text-color: #161615;
+  --table-body-bg-color: #FAF8F3;
+  --table-body-text-color: #161615;
+  --table-body-border: 1px solid #CFC8B8;
+  --table-body-striped-bg-color: #F4F1EA;
+
+  --tagbadge-border-color: #B8B0A0;
+  --tagbadge-text-color: #161615;
+  --tagbadge-bg-color: #FAF8F3;
+  --tagbadge-filled-border-color: #161615;
+  --tagbadge-filled-text-color: #FAF8F3;
+  --tagbadge-filled-bg-color: #161615;
+  --tagbadge-pill-hover-bg-color: #EAE5DA;
+
+  --label-card-bg: #FAF8F3;
+  --label-card-border: #CFC8B8;
+  --label-card-icon-color: #161615;
+  --label-card-label-color: #6B675E;
+  --label-card-value-color: #161615;
+  --label-card-value-muted-color: #8B867C;
+
+  --breadcrumb-bg-color: #EFECE4;
+  --breadcrumb-item-text-color: #161615;
+  --hr-color: #CFC8B8;
+  --accent-bg-color: #EAE5DA;
+  --accent-text-color: #161615;
+
+  /* --- Pagination & Progress --- */
+  --pagination-active-link-border-color: #161615;
+  --pagination-active-link-bg-color: #161615;
+  --pagination-active-link-text-color: #FAF8F3;
+  --pagination-link-border-color: #CFC8B8;
+  --pagination-link-text-color: #161615;
+  --pagination-link-bg-color: #FAF8F3;
+  --pagination-focus-border-color: #161615;
+  --pagination-link-hover-color: #161615;
+
+  --progress-striped-animated-color: #161615;
+  --progress-bg-color: #DFD9CC;
+  --progress-bar-color: #161615;
+
+  /* --- Toasts, Alerts, Rating, Bulk --- */
+  --toast-success-bg-color: #2A5B3C;
+  --toast-error-bg-color: #A83222;
+  --toast-info-bg-color: #2E4A5B;
+  --toast-warning-bg-color: #8C5A16;
+  --alert-text-color: #161615;
+  --alert-bg-color: #EFECE4;
+
+  --ratingstar-color: #161615;
+  --rating-star-color: #161615;
+  --ratingstar-star-empty: #B8B0A0;
+  --ratingstar-star-filled: #161615;
+  --review-card-star-color: #161615;
+  --review-spoiler-bg-color: #161615;
+  --review-spoiler-text-color: #FAF8F3;
+
+  --bulk-selection-text-color: #161615;
+  --bulk-selection-highlight-text-color: #A83222;
+  --bulk-selection-bg-color: #FAF8F3;
+
+  /* --- Manga & Book Reader (Paper Mode) --- */
+  --manga-reader-overlay-filter: none;
+  --manga-reader-overlay-bg-color: #FAF8F3;
+  --manga-reader-overlay-text-color: #161615;
+  --manga-reader-next-highlight-bg-color: rgba(22, 22, 21, 0.14);
+  --manga-reader-prev-highlight-bg-color: rgba(22, 22, 21, 0.14);
+
+  /* --- Login Screen (Clean Paper Sheet) --- */
+  --login-card-bg-color: #FAF8F3;
+  --login-card-border-width: 1.5px;
+  --login-card-border-style: solid;
+  --login-card-border-color: #161615;
+  --login-input-border-color: #B8B0A0;
+  --login-input-border-color-focus: #161615;
+  --login-input-box-shadow-focus: none;
+  --login-input-background-color: #F4F1EA;
+  --login-input-color: #161615;
+  --login-forgot-password-color: #161615;
+  --login-background-url: none;
+  --login-background-opacity: 1;
+  --login-background-color: #F4F1EA;
+  --login-input-placeholder-opacity: 0.65;
+  --login-input-placeholder-color: #6B675E;
+
+  /* --- Media Format Pills & Confidence Chips (Restrained Ink Tones) --- */
+  --media-format-pill-manga-color: #161615;
+  --media-format-pill-light-novel-color: #3D3B37;
+  --media-format-pill-comic-color: #5C5850;
+  --media-format-pill-book-color: #7D786E;
+  --match-confidence-chip-strong-color: #2A5B3C;
+  --match-confidence-chip-likely-color: #4A785A;
+  --match-confidence-chip-weak-color: #8C5A16;
+  --match-confidence-chip-doubt-color: #A83222;
+}
+
+/* ==========================================================================
+   STRUCTURAL E-INK PAPER OVERRIDES
+   ========================================================================== */
+
+/* 1. Paper Canvas & Organic Multi-Layer Paper Grain */
+body.bg-eink-paper {
+  background-color: #F4F1EA !important;
+  background-image:
+    radial-gradient(rgba(22, 22, 21, 0.032) 0.75px, transparent 0),
+    radial-gradient(rgba(128, 114, 88, 0.038) 0.75px, transparent 0),
+    radial-gradient(rgba(22, 22, 21, 0.02) 1px, transparent 0) !important;
+  background-size: 5px 5px, 7px 7px, 11px 11px !important;
+  background-position: 0 0, 2px 3px, 4px 1px !important;
+  color: #161615 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Instant E-Ink Snappiness — Eliminate Sluggish Fades & Blurs */
+body.bg-eink-paper *,
+body.bg-eink-paper *::before,
+body.bg-eink-paper *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition-duration: 0.04s !important;
+  animation-duration: 0.05s !important;
+}
+
+/* 3. Top Navbar — Clean Book Header */
+body.bg-eink-paper header,
+body.bg-eink-paper .navbar,
+body.bg-eink-paper app-nav-header .navbar {
+  background-color: #FAF8F3 !important;
+  border-bottom: 1.5px solid #161615 !important;
+  box-shadow: none !important;
+  color: #161615 !important;
+}
+
+body.bg-eink-paper .navbar .nav-link,
+body.bg-eink-paper .navbar .btn,
+body.bg-eink-paper .navbar i,
+body.bg-eink-paper .navbar .fa {
+  color: #161615 !important;
+}
+
+body.bg-eink-paper .navbar .logo,
+body.bg-eink-paper .navbar-brand {
+  color: #161615 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+
+/* Search Input in Navbar */
+body.bg-eink-paper .search-bar,
+body.bg-eink-paper input[type="search"],
+body.bg-eink-paper .form-control {
+  background-color: #F4F1EA !important;
+  color: #161615 !important;
+  border: 1px solid #B8B0A0 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+body.bg-eink-paper .form-control:focus {
+  background-color: #FAF8F3 !important;
+  border-color: #161615 !important;
+  box-shadow: none !important;
+}
+
+/* 4. Side Navigation — Crisp Paper Index + Book Binding Spine */
+body.bg-eink-paper .side-nav,
+body.bg-eink-paper app-side-nav .side-nav {
+  background-color: #EFECE4 !important;
+  background-image: linear-gradient(
+    to right,
+    #EFECE4 0%,
+    #EFECE4 calc(100% - 12px),
+    rgba(22, 22, 21, 0.04) calc(100% - 4px),
+    rgba(22, 22, 21, 0.1) 100%
+  ) !important;
+  border-right: 1px solid #B8B0A0 !important;
+  box-shadow: none !important;
+}
+
+body.bg-eink-paper .side-nav-item {
+  border-radius: 2px !important;
+  border-left: 3px solid transparent;
+  color: #2D2C29 !important;
+}
+
+body.bg-eink-paper .side-nav-item:hover {
+  background-color: #E3DDD0 !important;
+  color: #161615 !important;
+}
+
+body.bg-eink-paper .side-nav-item.active {
+  background-color: #E3DDD0 !important;
+  border-left: 3px solid #161615 !important;
+  color: #161615 !important;
+  font-weight: 600 !important;
+}
+
+/* 5. Cards (Series, Volumes, Chapters) — Crisp Print Sheets */
+body.bg-eink-paper .card,
+body.bg-eink-paper app-card-item .card-body,
+body.bg-eink-paper .card-body {
+  background-color: #FAF8F3 !important;
+  color: #161615 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+body.bg-eink-paper .card {
+  border: 1px solid #CFC8B8 !important;
+}
+
+body.bg-eink-paper .card:hover {
+  border-color: #161615 !important;
+  box-shadow: 2px 2px 0 #161615 !important;
+}
+
+/* Printed-Ink / Matte Offset Paper Feel on Covers (Untouched inside Readers) */
+body.bg-eink-paper .card img,
+body.bg-eink-paper .image-container img {
+  filter: grayscale(38%) sepia(14%) saturate(0.72) contrast(0.96) brightness(0.97) !important;
+  border-bottom: 1px solid #CFC8B8 !important;
+}
+
+body.bg-eink-paper .card:hover img,
+body.bg-eink-paper .image-container:hover img {
+  filter: grayscale(10%) sepia(5%) saturate(0.92) contrast(0.99) brightness(0.99) !important;
+}
+
+body.bg-eink-paper .card-title,
+body.bg-eink-paper .card-title a {
+  color: #161615 !important;
+  font-weight: 600;
+}
+
+body.bg-eink-paper .card .overlay,
+body.bg-eink-paper .card-overlay {
+  background: transparent !important;
+}
+
+body.bg-eink-paper .progress,
+body.bg-eink-paper .progress-bar {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Unread / Count Badges */
+body.bg-eink-paper .badge,
+body.bg-eink-paper .count-badge {
+  border-radius: 2px !important;
+  border: 1px solid #161615 !important;
+  background-color: #FAF8F3 !important;
+  color: #161615 !important;
+  font-weight: 600;
+}
+
+body.bg-eink-paper .badge.bg-primary,
+body.bg-eink-paper .not-read-badge {
+  background-color: #161615 !important;
+  color: #FAF8F3 !important;
+}
+
+/* 6. Buttons — High-Contrast Ink & Paper */
+body.bg-eink-paper .btn {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+
+body.bg-eink-paper .btn-primary {
+  background-color: #161615 !important;
+  border-color: #161615 !important;
+  color: #FAF8F3 !important;
+}
+
+body.bg-eink-paper .btn-primary:hover {
+  background-color: #33322F !important;
+  color: #FAF8F3 !important;
+}
+
+body.bg-eink-paper .btn-outline-secondary,
+body.bg-eink-paper .btn-secondary,
+body.bg-eink-paper .btn-icon {
+  background-color: #FAF8F3 !important;
+  border: 1px solid #CFC8B8 !important;
+  color: #161615 !important;
+}
+
+body.bg-eink-paper .btn-outline-secondary:hover,
+body.bg-eink-paper .btn-secondary:hover,
+body.bg-eink-paper .btn-icon:hover {
+  background-color: #EAE5DA !important;
+  border-color: #161615 !important;
+  color: #161615 !important;
+}
+
+/* 7. Modals, Dropdowns & Popovers — Stacked Paper Sheets */
+body.bg-eink-paper .modal-content,
+body.bg-eink-paper .dropdown-menu,
+body.bg-eink-paper .popover {
+  background-color: #FAF8F3 !important;
+  color: #161615 !important;
+  border: 1.5px solid #161615 !important;
+  border-radius: 2px !important;
+  box-shadow: 3px 3px 0 rgba(22, 22, 21, 0.2) !important;
+}
+
+body.bg-eink-paper .modal-header,
+body.bg-eink-paper .modal-footer {
+  border-color: #CFC8B8 !important;
+  background-color: #EFECE4 !important;
+}
+
+body.bg-eink-paper .dropdown-item {
+  color: #161615 !important;
+}
+
+body.bg-eink-paper .dropdown-item:hover,
+body.bg-eink-paper .dropdown-item.active {
+  background-color: #161615 !important;
+  color: #FAF8F3 !important;
+}
+
+/* 8. Series Detail & Tables */
+body.bg-eink-paper .series-detail,
+body.bg-eink-paper .detail-container,
+body.bg-eink-paper .main-container {
+  background-color: transparent !important;
+}
+
+body.bg-eink-paper .under-image,
+body.bg-eink-paper .under-image *,
+body.bg-eink-paper .image-container .progress-banner,
+body.bg-eink-paper .image-container .progress-banner *,
+body.bg-eink-paper .continue-from,
+body.bg-eink-paper .continue-from * {
+  color: #161615 !important;
+}
+
+body.bg-eink-paper .under-image,
+body.bg-eink-paper .image-container .progress-banner {
+  background-color: #EAE5DA !important;
+  border: 1px solid #CFC8B8 !important;
+  border-top: none !important;
+}
+
+body.bg-eink-paper .table {
+  color: #161615 !important;
+  border-color: #CFC8B8 !important;
+}
+
+body.bg-eink-paper .table th {
+  background-color: #EAE5DA !important;
+  color: #161615 !important;
+  border-bottom: 1.5px solid #161615 !important;
+}
+
+body.bg-eink-paper .table td {
+  background-color: #FAF8F3 !important;
+  color: #161615 !important;
+  border-color: #CFC8B8 !important;
+}
+
+/* 9. Manga & Book Reader — Pure E-Ink Paper Background */
+body.bg-eink-paper .manga-reader,
+body.bg-eink-paper .reader-container,
+body.bg-eink-paper app-manga-reader,
+body.bg-eink-paper app-pdf-reader {
+  background-color: #F4F1EA !important;
+  color: #161615 !important;
+}
+
+body.bg-eink-paper .manga-reader .overlay,
+body.bg-eink-paper .reader-menu,
+body.bg-eink-paper .reader-bar {
+  background-color: #FAF8F3 !important;
+  color: #161615 !important;
+  border: 1px solid #161615 !important;
+  box-shadow: 2px 2px 0 rgba(22, 22, 21, 0.15) !important;
+}
+
+/* 10. Clean Thin Scrollbars */
+body.bg-eink-paper ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+body.bg-eink-paper ::-webkit-scrollbar-track {
+  background: #F4F1EA;
+}
+
+body.bg-eink-paper ::-webkit-scrollbar-thumb {
+  background: #B8B0A0;
+  border-radius: 0;
+}
+
+body.bg-eink-paper ::-webkit-scrollbar-thumb:hover {
+  background: #161615;
+}
